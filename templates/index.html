@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animal Selector & File Upload</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f8f9fa;
+    }
+    .container {
+      display: flex;
+      gap: 20px;
+    }
+    .box {
+      background: white;
+      padding: 20px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      width: 45%;
+      text-align: center;
+    }
+    img {
+      margin-top: 20px;
+      max-width: 100%;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Animal Selector & File Upload</h1>
+  <div class="container">
+    <!-- Animal selection -->
+    <div class="box">
+      <h2>Select an Animal</h2>
+      <label><input type="checkbox" name="animal" value="cat"> Cat</label><br>
+      <label><input type="checkbox" name="animal" value="dog"> Dog</label><br>
+      <label><input type="checkbox" name="animal" value="elephant"> Elephant</label><br>
+      <img id="animalImage" src="" alt="">
+    </div>
+
+    <!-- File upload -->
+    <div class="box">
+      <h2>Upload a File</h2>
+      <input type="file" id="fileInput"><br>
+      <div id="fileInfo"></div>
+    </div>
+  </div>
+
+  <script>
+    // Animal selection logic
+    const checkboxes = document.querySelectorAll('input[name="animal"]');
+    const animalImage = document.getElementById('animalImage');
+
+    checkboxes.forEach(checkbox => {
+      checkbox.addEventListener('change', () => {
+        checkboxes.forEach(cb => { if (cb !== checkbox) cb.checked = false; });
+
+        if (checkbox.checked) {
+          animalImage.src = `/static/${checkbox.value}.jpg`;
+          animalImage.alt = checkbox.value;
+        } else {
+          animalImage.src = '';
+        }
+      });
+    });
+
+    // File upload logic
+    const fileInput = document.getElementById('fileInput');
+    const fileInfo = document.getElementById('fileInfo');
+
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await fetch('/upload', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await response.json();
+
+      if (data.error) {
+        fileInfo.textContent = data.error;
+      } else {
+        fileInfo.innerHTML = `
+          <p><strong>File Name:</strong> ${data.filename}</p>
+          <p><strong>File Size:</strong> ${data.size} bytes</p>
+          <p><strong>File Type:</strong> ${data.type}</p>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>
