@@ -49,6 +49,24 @@
     </div>
   </div>
 
+  <div class="container" style="margin-top:20px;">
+    <!-- Gemini prompt -->
+    <div class="box" style="width:100%; text-align:left;">
+      <h2>Ask Gemini</h2>
+      <label for="geminiModel"><strong>Model</strong></label>
+      <select id="geminiModel">
+        <option value="gemini-1.5-flash" selected>gemini-1.5-flash</option>
+        <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+      </select>
+      <br><br>
+      <textarea id="geminiPrompt" rows="4" style="width:100%;" placeholder="Type your question..."></textarea>
+      <br>
+      <button id="askGeminiBtn">Ask</button>
+      <span id="geminiStatus" style="margin-left:8px; color:#6c757d;"></span>
+      <div id="geminiResponse" style="white-space:pre-wrap; margin-top:12px; background:#f1f3f5; padding:12px; border-radius:8px;"></div>
+    </div>
+  </div>
+
   <script>
     // Animal selection logic
     const checkboxes = document.querySelectorAll('input[name="animal"]');
@@ -92,6 +110,38 @@
           <p><strong>File Size:</strong> ${data.size} bytes</p>
           <p><strong>File Type:</strong> ${data.type}</p>
         `;
+      }
+    });
+
+    // Gemini prompt logic
+    const askGeminiBtn = document.getElementById('askGeminiBtn');
+    const geminiPrompt = document.getElementById('geminiPrompt');
+    const geminiResponse = document.getElementById('geminiResponse');
+    const geminiStatus = document.getElementById('geminiStatus');
+    const geminiModel = document.getElementById('geminiModel');
+
+    askGeminiBtn.addEventListener('click', async () => {
+      const prompt = geminiPrompt.value.trim();
+      const model = geminiModel.value;
+      if (!prompt) return;
+      geminiStatus.textContent = 'Thinking...';
+      geminiResponse.textContent = '';
+      try {
+        const res = await fetch('/gemini', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, model })
+        });
+        const data = await res.json();
+        if (data.error) {
+          geminiResponse.textContent = `Error: ${data.error}`;
+        } else {
+          geminiResponse.textContent = data.text || '';
+        }
+      } catch (err) {
+        geminiResponse.textContent = `Error: ${err.message}`;
+      } finally {
+        geminiStatus.textContent = '';
       }
     });
   </script>
